@@ -8,12 +8,40 @@ const pool = new Pool({
   user: 'postgres',
   host: 'localhost',
   database: 'academia_db',
-  password: 'SUA_SENHA_AQUI', 
+  password: 'postgres', 
   port: 5432,
 });
 
-// RF01: Gerenciamento de Alunos (Cadastro)
+// Criando todas as tabelas automaticamente de forma limpa
+pool.query(`
+  CREATE TABLE IF NOT EXISTS alunos (
+    id_aluno SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cpf VARCHAR(14) UNIQUE NOT NULL,
+    status VARCHAR(20) NOT NULL
+  );
 
+  CREATE TABLE IF NOT EXISTS planos (
+    id_planos SERIAL PRIMARY KEY,
+    nome_plano VARCHAR(50) NOT NULL,
+    valor NUMERIC(10,2) NOT NULL,
+    vigencia_dias INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS presencas (
+    id_presenca SERIAL PRIMARY KEY,
+    id_aluno INTEGER NOT NULL REFERENCES alunos(id_aluno),
+    data_hora_entrada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+`, (err, res) => {
+  if (err) {
+    console.error("Erro ao criar tabelas:", err.message);
+  } else {
+    console.log("TODAS AS TABELAS FORAM VERIFICADAS E CRIADAS! 🏋️‍♂️🔥");
+  }
+});
+
+// RF01: Gerenciamento de Alunos (Cadastro)
 app.post('/api/alunos', async (req, res) => {
   const { nome, cpf, status } = req.body;
   try {
@@ -38,7 +66,6 @@ app.get('/api/alunos', async (req, res) => {
 });
 
 // RF03: Registro de Presença
-
 app.post('/api/presencas', async (req, res) => {
   const { id_aluno } = req.body;
   try {
@@ -59,9 +86,7 @@ app.post('/api/presencas', async (req, res) => {
   }
 });
 
-
 // RF02: Exclusão de Planos (Apenas Admin)
-
 app.delete('/api/planos/:id', async (req, res) => {
   const { id } = req.params;
   try {

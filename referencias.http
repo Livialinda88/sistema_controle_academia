@@ -1,0 +1,24 @@
+###  Cadastrar Aluno
+POST http://localhost:3000/api/alunos 
+Content-Type: application/json
+
+{
+  "nome": "Lívia Schafer",
+  "cpf": "123.456.789-11",
+  "status": "Ativo"
+}
+
+###
+
+### listar Alunos (Para comprovar a persistência)
+GET http://localhost:3000/api/alunos
+
+###
+
+###  Registro de Presença (Catraca)
+POST http://localhost:3000/api/presencas
+Content-Type: application/json
+
+{
+  "id_aluno": 1
+}
